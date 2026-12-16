@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dynamic.sdk.example.Components.ExternalWalletSigningErrorDialog
 import com.dynamic.sdk.example.Components.ErrorMessageView
 import com.dynamic.sdk.example.Components.OtpVerificationSheet
 import com.dynamic.sdk.example.Components.PrimaryButton
@@ -27,7 +28,11 @@ fun LoginScreen(
     val isSendingEmailOTP by viewModel.isSendingEmailOTP.collectAsState()
     val isSendingSmsOTP by viewModel.isSendingSmsOTP.collectAsState()
     val isSigningInWithExternalJwt by viewModel.isSigningInWithExternalJwt.collectAsState()
+    val connectingWalletKey by viewModel.connectingWalletKey.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
+    val walletSigningError by viewModel.walletSigningError.collectAsState()
+    ExternalWalletSigningErrorDialog(walletSigningError, viewModel::dismissWalletSigningError)
+
     val isEmailOtpSheetPresented by viewModel.isEmailOtpSheetPresented.collectAsState()
     val isSmsOtpSheetPresented by viewModel.isSmsOtpSheetPresented.collectAsState()
 
@@ -162,6 +167,27 @@ fun LoginScreen(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
+
+        Text(
+            text = "External wallets",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        viewModel.externalWalletOptions.forEach { option ->
+            PrimaryButton(
+                title = "Connect ${option.title}",
+                onClick = { viewModel.connectExternalWallet(option) },
+                isLoading = connectingWalletKey == option.connectorKey,
+                isDisabled = connectingWalletKey != null
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
 
         Divider(color = MaterialTheme.colorScheme.outline)
 

@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.dynamic.sdk.android.core.DynamicSDKError
 import com.dynamic.sdk.android.DynamicSDK
 import com.dynamic.sdk.android.Models.BaseWallet
 import com.dynamic.sdk.example.Components.*
@@ -36,6 +37,9 @@ fun SignMessageScreen(
     val signedMessage by viewModel.signedMessage.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
+    val walletSigningError by viewModel.walletSigningError.collectAsState()
+    ExternalWalletSigningErrorDialog(walletSigningError, viewModel::dismissWalletSigningError)
+
 
     Scaffold(
         topBar = {
@@ -123,6 +127,14 @@ class SignMessageViewModel(private val wallet: BaseWallet) : ViewModel() {
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
+    private val _walletSigningError = MutableStateFlow<String?>(null)
+    val walletSigningError: StateFlow<String?> = _walletSigningError.asStateFlow()
+
+    fun dismissWalletSigningError() {
+        _walletSigningError.value = null
+    }
+
+
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
@@ -139,6 +151,9 @@ class SignMessageViewModel(private val wallet: BaseWallet) : ViewModel() {
             try {
                 val signed = sdk.wallets.signMessage(wallet, _message.value)
                 _signedMessage.value = signed
+            } catch (e: DynamicSDKError.ExternalWalletSigningFailed) {
+                _walletSigningError.value = e.message
+                _errorMessage.value = e.message
             } catch (e: Exception) {
                 _errorMessage.value = e.message ?: "Failed to sign message"
             }

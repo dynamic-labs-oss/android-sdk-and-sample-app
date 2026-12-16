@@ -1,12 +1,12 @@
 {
   "sourceRepo": "android-sdk-with-webview",
-  "sourceCommit": "c3fe9ce3923019df97be379c2135b845197043a3",
+  "sourceCommit": "90b06691344151ac56fe5e57d8cfaf36e29f43d2",
   "sourceBranch": "main",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "sourceDirty": false,
-  "generatedAtUtc": "2026-11-10T17:25:09Z",
+  "generatedAtUtc": "2026-12-16T19:03:11Z",
   "aarSha256": {
-    "dynamic-sdk-android.aar": "3607bd45a87840aa0ca1536dd1012736b18e0e00c47e155c5a14258d1a6324e5",
+    "dynamic-sdk-android.aar": "af26981500c9dffc1a737776119ec454b603b542ebabfdc7f0f4077b540fa4ef",
     "solana-web3.aar": "bffde6f8f27e0e2c40add7686a17640c6ac4b954ce7517b20a71b0e4571d4281"
   },
   "smokeBuildPassed": true
