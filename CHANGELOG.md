@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.9.0] - 2026-12-16
+
+### Features
+
+- **sdk:** inject native device fingerprint into the webview (#98)
+- **sdk:** support headless external wallet connections (#95)
+- **tron:** approvalQuorum on sendBalance + webview 5.19.0 (#91)
+
+### Fixes
+
+- restore wallet app handoff and show signing recovery errors (#96)
+- **sdk:** allow null intent on terminal business-account proposals (#99)
+
+
 ## [1.8.0] - 2026-11-10
 
 ### Features

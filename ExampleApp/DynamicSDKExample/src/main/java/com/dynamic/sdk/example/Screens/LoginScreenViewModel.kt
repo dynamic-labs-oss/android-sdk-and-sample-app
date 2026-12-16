@@ -2,7 +2,9 @@ package com.dynamic.sdk.example.Screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dynamic.sdk.android.core.DynamicSDKError
 import com.dynamic.sdk.android.DynamicSDK
+import com.dynamic.sdk.android.Models.ChainEnum
 import com.dynamic.sdk.android.Models.PhoneData
 import com.dynamic.sdk.android.Models.SignInWithExternalJwtParams
 import com.dynamic.sdk.android.Module.Auth.SocialAuthModule
@@ -11,12 +13,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+data class ExternalWalletOption(
+    val title: String,
+    val connectorKey: String,
+    val chain: ChainEnum
+)
+
 /**
  * LoginScreenViewModel - handles login flow and authentication.
  */
 class LoginScreenViewModel : ViewModel() {
     private val sdk = DynamicSDK.getInstance()
-    
+
+    val externalWalletOptions = listOf(
+        ExternalWalletOption("Phantom", "phantom", ChainEnum.SOL),
+        ExternalWalletOption("MetaMask", "metamask", ChainEnum.EVM),
+        ExternalWalletOption("Coinbase", "coinbase", ChainEnum.EVM),
+        ExternalWalletOption("Trust Wallet", "trust", ChainEnum.EVM),
+        ExternalWalletOption("WalletConnect", "walletconnect", ChainEnum.EVM)
+    )
+
     private val _email = MutableStateFlow("")
     val email: StateFlow<String> = _email.asStateFlow()
     
@@ -37,7 +53,10 @@ class LoginScreenViewModel : ViewModel() {
     
     private val _isSigningInWithExternalJwt = MutableStateFlow(false)
     val isSigningInWithExternalJwt: StateFlow<Boolean> = _isSigningInWithExternalJwt.asStateFlow()
-    
+
+    private val _connectingWalletKey = MutableStateFlow<String?>(null)
+    val connectingWalletKey: StateFlow<String?> = _connectingWalletKey.asStateFlow()
+
     private val _isEmailOtpSheetPresented = MutableStateFlow(false)
     val isEmailOtpSheetPresented: StateFlow<Boolean> = _isEmailOtpSheetPresented.asStateFlow()
     
@@ -46,6 +65,14 @@ class LoginScreenViewModel : ViewModel() {
     
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
+    private val _walletSigningError = MutableStateFlow<String?>(null)
+    val walletSigningError: StateFlow<String?> = _walletSigningError.asStateFlow()
+
+    fun dismissWalletSigningError() {
+        _walletSigningError.value = null
+    }
+
     
     private var onNavigateToHome: (() -> Unit)? = null
     private var didNavigateHome = false
@@ -194,6 +221,25 @@ class LoginScreenViewModel : ViewModel() {
         }
     }
     
+    fun connectExternalWallet(option: ExternalWalletOption) {
+        _errorMessage.value = null
+        _connectingWalletKey.value = option.connectorKey
+        viewModelScope.launch {
+            try {
+                sdk.wallets.connectWallet(
+                    connectorKey = option.connectorKey,
+                    chain = option.chain
+                )
+            } catch (e: DynamicSDKError.ExternalWalletSigningFailed) {
+                _walletSigningError.value = e.message
+                _errorMessage.value = e.message
+            } catch (e: Exception) {
+                _errorMessage.value = "${option.title} connection failed: ${e.message}"
+            }
+            _connectingWalletKey.value = null
+        }
+    }
+
     fun signInWithExternalJwt() {
         val jwtTrimmed = _externalJwt.value.trim()
         val userIdTrimmed = _externalUserId.value.trim()
