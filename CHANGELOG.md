@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.10.0] - 2026-12-24
+
+### Features
+
+- **business-accounts:** request ownership repair (#101)
+
+### Fixes
+
+- **webview:** append load telemetry parameters (#104)
+
+
 ## [1.9.0] - 2026-12-16
 
 ### Features
