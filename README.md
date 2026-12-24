@@ -265,4 +265,4 @@ Check the file path in `build.gradle.kts` matches the AAR location.
 ## Support
 
 - [Dynamic Documentation](https://docs.dynamic.xyz)
-- Email: support@dynamic.xyz
+- Email: dynamic@fireblocks.com
